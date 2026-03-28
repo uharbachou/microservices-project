@@ -1,0 +1,38 @@
+services:
+  resource-postgres:
+    image: postgres:16-alpine
+    container_name: resource-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ${RESOURCE_DB}
+      POSTGRES_USER: ${RESOURCE_USER}
+      POSTGRES_PASSWORD: ${RESOURCE_PASSWORD}
+    volumes:
+      - resource-postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${RESOURCE_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  song-postgres:
+    image: postgres:16-alpine
+    container_name: song-postgres
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: ${SONG_DB}
+      POSTGRES_USER: ${SONG_USER}
+      POSTGRES_PASSWORD: ${SONG_PASSWORD}
+    volumes:
+      - song-postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${SONG_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  resource-postgres-data:
+  song-postgres-data:
